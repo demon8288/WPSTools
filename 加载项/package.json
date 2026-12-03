@@ -1,0 +1,8 @@
+{
+    "name": "ChageWpsToolbox",
+    "version": "1.2.0",
+    "private": true,
+    "addonType": "et",
+    "customDomain": "",
+    "scripts": {}
+}

@@ -1,0 +1,27 @@
+<customUI xmlns="http://schemas.microsoft.com/office/2006/01/customui" onLoad="ChageLoad">
+    <ribbon>
+        <tabs>
+            <tab id="chageWpsToolbox" label="查哥工具箱">
+                <group id="chageWpsMerge" label="合并">
+                    <button id="merge" size="large" label="当前簿选表合并" getImage="ChageIcon" onAction="ChageClick"/>
+                    <button id="collect" size="large" label="多簿合为多表" getImage="ChageIcon" onAction="ChageClick"/>
+                    <button id="stack" size="large" label="多簿合为一表" getImage="ChageIcon" onAction="ChageClick"/>
+                </group>
+                <group id="chageWpsSheets" label="工作表">
+                    <button id="exportSheets" size="large" label="逐表保存为工作簿" getImage="ChageIcon" onAction="ChageSheets"/>
+                    <button id="catalog" size="large" label="生成工作表目录" getImage="ChageIcon" onAction="ChageSheets"/>
+                    <button id="backLinks" size="large" label="添加返回目录链接" getImage="ChageIcon" onAction="ChageSheets"/>
+                </group>
+                <group id="chageWpsSplit" label="拆分">
+                    <button id="tabs" size="large" label="按列拆成工作表" getImage="ChageIcon" onAction="ChageClick"/>
+                    <button id="files" size="large" label="按列拆成工作簿" getImage="ChageIcon" onAction="ChageClick"/>
+                </group>
+                <group id="chageWpsBatch" label="批量">
+                    <button id="fileList" size="large" label="提取文件名与后缀" getImage="ChageIcon" onAction="ChageBatches"/>
+                    <button id="createBooks" size="large" label="批量新建工作簿" getImage="ChageIcon" onAction="ChageBatches"/>
+                    <button id="createSheets" size="large" label="批量新建工作表" getImage="ChageIcon" onAction="ChageBatches"/>
+                </group>
+            </tab>
+        </tabs>
+    </ribbon>
+</customUI>

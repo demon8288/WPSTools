@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>查哥工具箱</title>
+    <link rel="stylesheet" href="dialog.css">
+</head>
+<body>
+    <main>
+        <form id="form">
+            <h1 id="title"></h1>
+            <p id="summary"></p>
+            <label id="header-control" hidden>表头所在行
+                <input id="header" type="number" min="1" max="1048576" value="1" required>
+            </label>
+            <div id="tools" hidden></div>
+            <div id="items" hidden></div>
+            <label id="field-control" hidden>选择分组字段
+                <select id="field"></select>
+            </label>
+            <div id="preview" hidden>
+                <table>
+                    <thead><tr><th>分组值</th><th id="output-label"></th><th>记录数</th></tr></thead>
+                    <tbody id="groups"></tbody>
+                </table>
+            </div>
+            <p id="status" role="status" aria-live="polite" hidden></p>
+            <div class="actions">
+                <button id="cancel" type="button">取消</button>
+                <button id="submit" class="primary" type="submit" disabled>开始处理</button>
+            </div>
+        </form>
+    </main>
+    <script src="table.js"></script>
+    <script src="operations.js"></script>
+    <script src="dialog.js"></script>
+</body>
+</html>
