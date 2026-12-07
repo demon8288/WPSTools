@@ -2,6 +2,12 @@ $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
 $addon = Join-Path $root '加载项'
 $manifest = Get-Content -LiteralPath (Join-Path $addon 'package.json') -Raw | ConvertFrom-Json
+$ribbon = [xml](Get-Content -LiteralPath (Join-Path $addon 'ribbon.xml') -Encoding UTF8 -Raw)
+$updateButton = $ribbon.SelectSingleNode("//*[@id='checkUpdates']")
+if ($updateButton.label -ne ('检查更新 v' + $manifest.version) -or
+    !(Select-String -LiteralPath (Join-Path $addon 'updates.js') -SimpleMatch ('const chageWpsVersion = "' + $manifest.version + '";') -Quiet)) {
+    throw '功能区版本号与加载项版本不一致。'
+}
 $release = Join-Path $root '发布'
 $scratch = Join-Path ([IO.Path]::GetTempPath()) ('chage-wps-build-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $scratch | Out-Null

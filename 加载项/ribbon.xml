@@ -28,6 +28,9 @@
                     <button id="qqGroup" size="large" label="加入QQ群" getImage="ChageIcon" onAction="ChageAbout" screentip="用手机 QQ 扫一扫加入群聊"/>
                     <button id="chageHome" size="large" label="查哥主页" getImage="ChageIcon" onAction="ChageAbout" screentip="用默认浏览器打开查哥主页"/>
                 </group>
+                <group id="chageWpsVersion" label="版本信息">
+                    <button id="checkUpdates" size="large" label="检查更新 v1.4.0" getImage="ChageIcon" onAction="ChageCheckUpdates" screentip="查看 WPS 版工具箱的最新正式版"/>
+                </group>
             </tab>
         </tabs>
     </ribbon>
