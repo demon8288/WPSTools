@@ -11,6 +11,7 @@
                     <button id="exportSheets" size="large" label="逐表保存为工作簿" getImage="ChageIcon" onAction="ChageSheets"/>
                     <button id="catalog" size="large" label="生成工作表目录" getImage="ChageIcon" onAction="ChageSheets"/>
                     <button id="backLinks" size="large" label="添加返回目录链接" getImage="ChageIcon" onAction="ChageSheets"/>
+                    <button id="showSheets" size="large" label="取消隐藏所有工作表" getImage="ChageIcon" onAction="ChageShowSheets" screentip="显示当前工作簿中的隐藏和深度隐藏工作表"/>
                 </group>
                 <group id="chageWpsSplit" label="拆分">
                     <button id="tabs" size="large" label="按列拆成工作表" getImage="ChageIcon" onAction="ChageClick"/>
@@ -20,6 +21,12 @@
                     <button id="fileList" size="large" label="提取文件名与后缀" getImage="ChageIcon" onAction="ChageBatches"/>
                     <button id="createBooks" size="large" label="批量新建工作簿" getImage="ChageIcon" onAction="ChageBatches"/>
                     <button id="createSheets" size="large" label="批量新建工作表" getImage="ChageIcon" onAction="ChageBatches"/>
+                </group>
+                <group id="chageWpsAbout" label="关于查哥">
+                    <button id="officialAccount" size="large" label="关注公众号" getImage="ChageIcon" onAction="ChageAbout" screentip="用微信扫一扫关注查查成长营"/>
+                    <button id="contactChage" size="large" label="联系查哥" getImage="ChageIcon" onAction="ChageAbout" screentip="用微信扫一扫添加查哥"/>
+                    <button id="qqGroup" size="large" label="加入QQ群" getImage="ChageIcon" onAction="ChageAbout" screentip="用手机 QQ 扫一扫加入群聊"/>
+                    <button id="chageHome" size="large" label="查哥主页" getImage="ChageIcon" onAction="ChageAbout" screentip="用默认浏览器打开查哥主页"/>
                 </group>
             </tab>
         </tabs>
