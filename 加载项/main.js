@@ -37,6 +37,16 @@ function ChageSheets(control) {
         const book = app.ActiveWorkbook;
         if (!book) throw new Error("请先打开要处理的工作簿。");
         switch (control.Id) {
+            case "splitLines":
+                splitLines(app);
+                break;
+            case "removeHyperlinks": {
+                const message = removeHyperlinks(app, count => confirm(
+                    `当前工作表中有 ${count} 处 HYPERLINK 公式。去除链接会将这些公式转为当前计算结果。是否继续？`
+                ));
+                if (message) alert(message);
+                break;
+            }
             case "exportSheets": {
                 const folder = chageChooseFolder(app, "选择导出位置");
                 if (!folder) return true;

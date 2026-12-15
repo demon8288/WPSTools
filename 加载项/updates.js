@@ -1,6 +1,6 @@
 "use strict";
 
-const chageWpsVersion = "1.4.0";
+const chageWpsVersion = "1.5.0";
 const chageReleaseBase = "https://github.com/demon8288/WPSTools/releases";
 
 function ChageCheckUpdates() {
