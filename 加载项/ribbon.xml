@@ -13,6 +13,7 @@
                     <button id="backLinks" size="large" label="添加返回目录链接" getImage="ChageIcon" onAction="ChageSheets"/>
                     <button id="removeHyperlinks" size="large" label="去除超链接" getImage="ChageIcon" onAction="ChageSheets" screentip="去除当前工作表的所有超链接" supertip="清除当前表中单元格和图形的链接，保留文字与格式。遇到 HYPERLINK 公式时，确认后将其转为当前值。"/>
                     <button id="showSheets" size="large" label="取消隐藏所有工作表" getImage="ChageIcon" onAction="ChageShowSheets" screentip="显示当前工作簿中的隐藏和深度隐藏工作表"/>
+                    <button id="unprotect" size="large" label="解除工作表保护" getImage="ChageIcon" onAction="ChageUnprotect" screentip="忘记密码时解除当前工作簿的工作表保护" supertip="生成一个已解除工作表保护的新文件，原工作簿保持不变。仅支持 xlsx 和 xlsm 格式。"/>
                 </group>
                 <group id="chageWpsSplit" label="拆分">
                     <button id="tabs" size="large" label="按列拆成工作表" getImage="ChageIcon" onAction="ChageClick"/>
@@ -31,7 +32,7 @@
                     <button id="chageHome" size="large" label="查哥主页" getImage="ChageIcon" onAction="ChageAbout" screentip="用默认浏览器打开查哥主页"/>
                 </group>
                 <group id="chageWpsVersion" label="版本信息">
-                    <button id="checkUpdates" size="large" label="检查更新 v1.5.0" getImage="ChageIcon" onAction="ChageCheckUpdates" screentip="查看 WPS 版工具箱的最新正式版"/>
+                    <button id="checkUpdates" size="large" label="检查更新 v1.6.0" getImage="ChageIcon" onAction="ChageCheckUpdates" screentip="查看 WPS 版工具箱的最新正式版"/>
                 </group>
             </tab>
         </tabs>

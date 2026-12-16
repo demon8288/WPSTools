@@ -21,12 +21,12 @@ if ($RemoveRegistration) {
 
 $output = [IO.Path]::GetFullPath($OutputDirectory)
 if (Test-Path -LiteralPath $output) { throw '请指定一个新的验收目录。' }
-$version = if ($SheetEdits) { '1.5.0' } else { '1.0.0' }
+$version = if ($SheetEdits) { '1.6.0' } else { '1.0.0' }
 $packageName = $id + '_' + $version
 $package = Join-Path $profile $packageName
 New-Item -ItemType Directory -Path $output,$package -Force | Out-Null
 if ($SheetEdits) {
-    $scripts = @('table.js', 'splitLines.js', 'removeHyperlinks.js')
+    $scripts = @('table.js', 'operations.js', 'jszip.min.js', 'splitLines.js', 'removeHyperlinks.js', 'unprotect.js')
     $suite = '工作表编辑.js'
     $report = '工作表编辑验收.json'
     $run = 'verifyChageEdits'

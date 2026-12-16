@@ -43,6 +43,21 @@ function ChageShowSheets() {
     return true;
 }
 
+async function ChageUnprotect() {
+    try {
+        const app = Application;
+        const book = app.ActiveWorkbook;
+        if (!book) throw new Error("请先打开要处理的工作簿。");
+        const folder = chageChooseFolder(app, "选择解除保护后文件的保存位置");
+        if (!folder) return true;
+        const result = await SheetUnprotect.unprotect(app, book, folder);
+        alert(`已解除 ${result.removed} 张工作表的保护，共 ${result.sheets} 张原受保护工作表。\n原文件未修改，结果保存在：\n${result.target}`);
+    } catch (error) {
+        alert(error.message || String(error));
+    }
+    return true;
+}
+
 const chageQrCards = Object.freeze({
     officialAccount: { title: "关注公众号", file: "official.png", ratio: 1074 / 1431 },
     contactChage: { title: "联系查哥", file: "contact.jpg", ratio: 888 / 1131 },

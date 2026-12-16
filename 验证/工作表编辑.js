@@ -1,7 +1,7 @@
 "use strict";
 
 // WPS-only checks for splitLines and removeHyperlinks. Never edit an existing book.
-function verifyChageEdits(app, directory) {
+async function verifyChageEdits(app, directory) {
     const results = [];
     const report = directory + "\\工作表编辑验收.json";
     function check(ok, label) {
@@ -233,4 +233,41 @@ function verifyChageEdits(app, directory) {
             result.Range("A1:A2").HasFormula === false, "动态数组结果异常");
         lines(result.Range("B1:B4"), ["007", null, "=1+2", "乙"]);
     }, example);
+
+    // End-to-end: unprotect writes a new file and leaves the source untouched.
+    let source;
+    try {
+        source = app.Workbooks.Add(-4167);
+        const first = source.Worksheets.Item(1);
+        first.Name = "加锁表";
+        first.Range("A1:B2").Value2 = [["项目", "数值"], ["甲", 123]];
+        first.Range("B2").NumberFormat = "00000";
+        const second = source.Worksheets.Add(undefined, first);
+        second.Name = "普通表";
+        second.Range("A1").Value2 = "只读数据";
+        first.Protect("1234");
+        const sourceFile = path("解除保护源.xlsx");
+        Toolbox.withoutAlerts(app, () => source.SaveAs(sourceFile, 51));
+        const folder = path("解除保护输出");
+        if (!app.FileSystem.Exists(folder)) app.FileSystem.Mkdir(folder);
+        const result = await SheetUnprotect.unprotect(app, source, folder);
+        check(result.sheets === 1 && result.removed === 1, "受保护表数量或解除数量不符");
+        check(first.ProtectContents && source.Worksheets.Item(2).Name === "普通表", "原工作簿被改动");
+        check(app.FileSystem.Exists(result.target) && /_已解除保护\.xlsx$/i.test(result.target), "输出文件未生成或命名错误");
+        const opened = app.Workbooks.Open(result.target, 0, true);
+        try {
+            check(opened.Worksheets.Count === 2, "输出工作表数量不符");
+            check(!opened.Worksheets.Item("加锁表").ProtectContents, "输出表的保护未解除");
+            check(opened.Worksheets.Item("加锁表").Range("B2").Text === "00123" &&
+                opened.Worksheets.Item("普通表").Range("A1").Value2 === "只读数据", "内容或格式丢失");
+        } finally {
+            opened.Close(false);
+        }
+        results.push(["解除工作表保护：生成新文件且保留内容", "通过"]);
+    } catch (error) {
+        results.push(["解除工作表保护：生成新文件且保留内容", "失败", String(error.stack || error)]);
+    } finally {
+        if (source) source.Close(false);
+        app.FileSystem.WriteFile(report, JSON.stringify(results, null, 2));
+    }
 }
