@@ -8,7 +8,7 @@ using System.Threading;
 using System.Windows.Forms;
 using System.Xml;
 
-[assembly: AssemblyVersion("1.6.0.0")]
+[assembly: AssemblyVersion("1.6.1.0")]
 [assembly: AssemblyTitle("查哥工具箱 WPS版")]
 
 static class Setup
