@@ -14,6 +14,7 @@ function ChageIcon(control) {
 
 function ChageLoad() {
     Application.ApiEvent.AddApiEventListener("SheetFollowHyperlink", ChageFollowHyperlink);
+    chageScheduleUpdateCheck();
     return true;
 }
 

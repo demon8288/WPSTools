@@ -52,7 +52,7 @@
                     <separator id="chageAfterAbout"/>
                 </group>
                 <group id="chageWpsVersion" label="版本信息">
-                    <button id="checkUpdates" size="large" label="检查更新 v1.6.1" getImage="ChageIcon" onAction="ChageCheckUpdates" screentip="查看 WPS 版工具箱的最新正式版"/>
+                    <button id="checkUpdates" size="large" label="检查更新 v1.7.0" getImage="ChageIcon" onAction="ChageCheckUpdates" screentip="检查 WPS 版更新，设置退出 WPS 后自动安装"/>
                 </group>
             </tab>
         </tabs>

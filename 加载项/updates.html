@@ -5,45 +5,114 @@
     <title>检查更新</title>
     <link rel="stylesheet" href="dialog.css">
     <style>
-        main { display: grid; gap: 14px; }
+        main { display: grid; gap: 12px; }
         h1 { font-size: 19px; }
+        label { display: flex; gap: 6px; align-items: center; }
+        label input[type=checkbox] { margin: 0; width: 15px; height: 15px; }
+        #hint { font-size: 12px; color: #53675d; }
     </style>
 </head>
 <body>
     <main>
         <h1 id="current"></h1>
         <p id="status" role="status">正在查询 WPS 版的最新正式版…</p>
+        <div>
+            <label><input type="checkbox" id="automatic">以后自动更新</label>
+            <p id="hint">开启后发现新版会自动下载，退出 WPS 后安装。<br>WPS 可能会要求确认启动更新助手。</p>
+        </div>
         <div class="actions">
-            <button id="open" class="primary" hidden>打开新版下载页</button>
-            <button id="close">关闭</button>
+            <button id="retry" hidden>重试</button>
+            <button id="later" hidden>稍后提醒</button>
+            <button id="accept" class="primary" disabled>确定</button>
         </div>
     </main>
     <script src="updates.js"></script>
     <script>
-        const current = document.getElementById("current");
-        const statusText = document.getElementById("status");
-        const openPage = document.getElementById("open");
+        const field = id => document.getElementById(id);
+        const statusText = field("status"), automatic = field("automatic");
+        const accept = field("accept"), later = field("later"), retry = field("retry");
         const controller = new AbortController();
-        let page = chageReleaseBase + "/latest";
-        current.textContent = "当前版本 v" + chageWpsVersion;
-        document.getElementById("close").onclick = () => window.close();
-        window.addEventListener("pagehide", () => controller.abort(), { once: true });
-        openPage.onclick = () => {
-            try { Application.OAAssist.ShellExecute(page); }
-            catch (_) { statusText.textContent = "请在浏览器中访问 " + page; }
+        let available = "", poll;
+        field("current").textContent = "当前版本 v" + chageWpsVersion;
+        automatic.checked = chageAutomaticUpdates();
+        window.addEventListener("pagehide", () => {
+            controller.abort();
+            clearTimeout(poll);
+        }, { once: true });
+
+        function message(text, failed = false) {
+            statusText.textContent = text;
+            statusText.className = failed ? "error" : "";
+        }
+
+        function showTask(state) {
+            clearTimeout(poll);
+            available = "";
+            later.hidden = true;
+            accept.disabled = false;
+            accept.textContent = "确定";
+            retry.hidden = state.busy;
+            message("v" + state.version + " · " + state.text, !state.busy);
+            if (state.busy && !controller.signal.aborted) {
+                poll = setTimeout(() => {
+                    const now = chageUpdateStatus();
+                    if (now) showTask(now);
+                    else check();
+                }, 1500);
+            }
+        }
+
+        async function check(suggested) {
+            retry.hidden = later.hidden = true;
+            accept.disabled = true;
+            available = "";
+            const previous = chageUpdateStatus();
+            if (previous && previous.busy) return showTask(previous);
+            message("正在查询 WPS 版的最新正式版…");
+            try {
+                const release = suggested ? chageReleaseFromTag(suggested) : await chageLatestRelease(controller.signal);
+                if (controller.signal.aborted) return;
+                if (chageCompareVersions(release.version, chageWpsVersion) > 0) {
+                    available = release.version;
+                    message("发现新版 v" + available + "。可继续工作，保存文档并退出所有 WPS 窗口后自动安装。" +
+                        (previous && previous.version === available ? "\n上次更新未完成。" + previous.text : ""));
+                    later.hidden = false;
+                } else {
+                    message("最新正式版 v" + release.version + "，当前无需更新。");
+                }
+            } catch (_) {
+                message("暂时无法获取最新版本，请检查网络后重试。", true);
+                retry.hidden = false;
+            }
+            accept.textContent = available ? "退出 WPS 后更新" : "确定";
+            accept.disabled = false;
+        }
+
+        later.onclick = () => {
+            try {
+                if (!automatic.checked && chageAutomaticUpdates()) chageSaveAutomatic(false);
+                window.close();
+            } catch (error) { message(error.message, true); }
         };
-        chageLatestRelease(controller.signal).then(release => {
-            const newer = chageCompareVersions(release.version, chageWpsVersion) > 0;
-            statusText.textContent = newer
-                ? "发现新版 v" + release.version + "。可前往发布页下载安装包，保存文档并关闭 WPS 后安装。"
-                : "最新正式版 v" + release.version + "，当前无需更新。";
-            page = release.page;
-            openPage.hidden = !newer;
-        }).catch(() => {
-            statusText.textContent = "暂时无法获取最新版本。请检查网络后重试，也可直接查看发布页。";
-            openPage.textContent = "查看发布页";
-            openPage.hidden = false;
-        });
+        retry.onclick = () => check();
+        accept.onclick = async () => {
+            if (accept.disabled) return;
+            try {
+                if (automatic.checked !== chageAutomaticUpdates()) chageSaveAutomatic(automatic.checked);
+                if (!available) { window.close(); return; }
+                accept.disabled = automatic.disabled = true;
+                later.hidden = true;
+                message("正在启动更新助手。如有安全提示，请先核对程序名称 ChageWpsUpdate.exe。");
+                const task = await chageStartUpdate(available);
+                if (!controller.signal.aborted) showTask(task);
+            } catch (error) {
+                message(error.message || "未能启动更新，请重试。", true);
+                later.hidden = !available;
+            } finally {
+                accept.disabled = automatic.disabled = false;
+            }
+        };
+        check(new URL(window.location.href).searchParams.get("available"));
     </script>
 </body>
 </html>

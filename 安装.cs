@@ -8,23 +8,31 @@ using System.Threading;
 using System.Windows.Forms;
 using System.Xml;
 
-[assembly: AssemblyVersion("1.6.1.0")]
+[assembly: AssemblyVersion("1.7.0.0")]
 [assembly: AssemblyTitle("查哥工具箱 WPS版")]
 
 static class Setup
 {
     const string Title = "查哥工具箱 WPS版";
     const string Id = "ChageWpsToolbox";
+    internal const string UpdateHelper = "ChageWpsUpdate.exe";
+    internal static readonly string Profile = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "kingsoft", "wps", "jsaddons");
+    internal static readonly string UpdateData = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), Id);
+    internal static readonly string CurrentVersion = Assembly.GetExecutingAssembly().GetName().Version.ToString(3);
 
     [STAThread]
     static int Main(string[] args)
     {
-        bool quiet = args.Length == 1 && (args[0] == "--install" || args[0] == "--uninstall");
+        if (args.Length == 2 && args[0] == "--download-update") return WpsUpdater.Run(args[1]);
+        bool upgrade = args.Length == 2 && args[0] == "--update-from";
+        bool quiet = upgrade || (args.Length == 1 && (args[0] == "--install" || args[0] == "--uninstall"));
+        if (!quiet && (args.Length != 0 || String.Equals(Path.GetFileName(Assembly.GetExecutingAssembly().Location),
+                UpdateHelper, StringComparison.OrdinalIgnoreCase))) return 2;
         try
         {
-            string profile = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-                "kingsoft", "wps", "jsaddons");
-            string config = Path.Combine(profile, "publish.xml");
+            string config = Path.Combine(Profile, "publish.xml");
             using (var mutex = new Mutex(false, @"Local\ChageWpsToolboxSetup"))
             {
                 if (!mutex.WaitOne(0))
@@ -32,6 +40,9 @@ static class Setup
                 try
                 {
                     var settings = ReadSettings(config);
+                    // 下载期间用户可能已手工升级或卸载，不能用排队的旧任务覆盖。
+                    if (upgrade && (!IsInstalled(settings, args[1]) ||
+                            !WpsUpdater.IsNewer(CurrentVersion, args[1]))) return 3;
                     bool installed = OwnEntries(settings).Any();
                     bool uninstall = quiet && args[0] == "--uninstall";
                     if (!quiet)
@@ -46,8 +57,13 @@ static class Setup
                         uninstall = answer == DialogResult.No;
                     }
                     EnsureWpsClosed();
-                    if (!uninstall) InstallFiles(profile, settings);
+                    if (!uninstall)
+                    {
+                        Directory.CreateDirectory(UpdateData);
+                        InstallFiles(Profile, settings);
+                    }
                     else foreach (var entry in OwnEntries(settings)) entry.ParentNode.RemoveChild(entry);
+                    if (upgrade) EnsureWpsClosed();
                     if (!uninstall || installed) WriteSettings(settings, config);
                     if (!quiet)
                         MessageBox.Show(uninstall ? "已移除工具箱入口。"
@@ -68,13 +84,44 @@ static class Setup
 
     static void EnsureWpsClosed()
     {
+        if (WpsOpen()) throw new InvalidOperationException("请先保存并关闭 WPS Office 窗口，再运行安装程序。");
+    }
+
+    internal static bool WpsOpen()
+    {
         int sessionId;
         using (var self = Process.GetCurrentProcess()) sessionId = self.SessionId;
         foreach (var name in new[] { "wps", "et", "wpp" })
+        {
+            bool found = false;
             foreach (var process in Process.GetProcessesByName(name))
-                using (process)
+            using (process)
+            {
+                try
+                {
                     if (process.SessionId == sessionId && process.MainWindowHandle != IntPtr.Zero)
-                        throw new InvalidOperationException("请先保存并关闭 WPS Office 窗口，再运行安装程序。");
+                        found = true;
+                }
+                catch (InvalidOperationException) { /* 枚举期间进程刚好退出。 */ }
+            }
+            if (found) return true;
+        }
+        return false;
+    }
+
+    internal static bool IsCurrentInstall()
+    {
+        return IsInstalled(ReadSettings(Path.Combine(Profile, "publish.xml")), CurrentVersion);
+    }
+
+    static bool IsInstalled(XmlDocument settings, string version)
+    {
+        var entries = OwnEntries(settings);
+        if (entries.Length != 1 || entries[0].Name != "jsplugin") return false;
+        var entry = (XmlElement)entries[0];
+        return entry.GetAttribute("type") == "et" && entry.GetAttribute("version") == version &&
+            entry.GetAttribute("url") == Id + "_" + version &&
+            (entry.GetAttribute("enable") == "true" || entry.GetAttribute("enable") == "enable_dev");
     }
 
     static XmlDocument ReadSettings(string path)
@@ -98,7 +145,7 @@ static class Setup
     static void InstallFiles(string profile, XmlDocument settings)
     {
         Directory.CreateDirectory(profile);
-        string version = Assembly.GetExecutingAssembly().GetName().Version.ToString(3);
+        string version = CurrentVersion;
         using (var zip = Assembly.GetExecutingAssembly().GetManifestResourceStream("ChageWpsToolbox.zip"))
         {
             string folder = Id + "_" + version;
@@ -109,6 +156,8 @@ static class Setup
                 archive.ExtractToDirectory(stage);
             if (!File.Exists(Path.Combine(stage, "ribbon.xml")))
                 throw new InvalidOperationException("安装包缺少功能区配置。");
+            // 同一版本的安装程序兼任更新助手。随版本存放，升级时不覆盖正在运行的程序。
+            File.Copy(Assembly.GetExecutingAssembly().Location, Path.Combine(stage, UpdateHelper));
             string backup = null;
             if (Directory.Exists(output))
             {

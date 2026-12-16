@@ -25,7 +25,8 @@ $output = Join-Path $release '查哥工具箱 WPS版安装程序.exe'
 $arguments = @('/nologo','/codepage:65001','/target:winexe','/optimize+','/platform:anycpu',
     '/reference:System.IO.Compression.dll','/reference:System.IO.Compression.FileSystem.dll',
     '/reference:System.Windows.Forms.dll','/reference:System.Xml.dll',
-    "/resource:$archive,ChageWpsToolbox.zip","/out:$output",(Join-Path $root '安装.cs'))
+    '/reference:System.Net.Http.dll','/reference:System.Runtime.Serialization.dll',
+    "/resource:$archive,ChageWpsToolbox.zip","/out:$output",(Join-Path $root '安装.cs'),(Join-Path $root '自动更新.cs'))
 & $compiler @arguments
 if ($LASTEXITCODE -ne 0) { throw '安装程序编译失败。' }
 Get-Item -LiteralPath $output
